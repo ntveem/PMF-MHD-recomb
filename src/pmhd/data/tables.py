@@ -52,3 +52,19 @@ def reference_tables_dir():
     """The pre-2026-09 moment tables (m=0 NRBC at ell_max = 8, m=+-1 hard truncation at ell_max = 29, no Doppler
     source) that the published paper_data_plots/data outputs were made with; used by the regression tests."""
     return Path(os.environ.get("PMHD_REF_TABLES_DIR", str(PREV_TABLES_DIR)))
+
+
+# R07 sign test (2026-12, branch r07-test): hold the escape kernels A0bar, B0bar at their k -> 0 values while C0bar
+# keeps its k dependence. The tables are flat below k ~ 1 Mpc^-1 (kinds 60-68 agree to < 1e-3), so the k -> 0 value
+# is the entry of the smallest wavenumber, kind len(karr)-1 = 68.
+#   PMHD_FREEZE_AB=1      in the first-order TLA transfer functions (FSR_TLA_Tfs.py, pars.FSRTLAmag sigA/sigB)
+#   PMHD_FREEZE_AB_SRC=1  in the second-order source (cross_corr_and_source_fncs.py, build_abg: delta f00, delta f_eq)
+# Default 0 for both: bit-identical to the production code.
+def freeze_ab_enabled(stage="first"):
+    name = {"first": "PMHD_FREEZE_AB", "src": "PMHD_FREEZE_AB_SRC"}[stage]
+    return os.environ.get(name, "0") != "0"
+
+
+def ab_kind(kind, nk, stage="first"):
+    """Table index for A0bar/B0bar at wavenumber index `kind` (the smallest-k entry when frozen)."""
+    return nk - 1 if freeze_ab_enabled(stage) else kind
