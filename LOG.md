@@ -37,3 +37,14 @@ Base: d8f7f36 (Jonathan's PMF-MHD-recomb, Oct 2026). Briefs: ../briefs/common.md
   k->0 identity Abar/(1+psc Cbar) = (feq - fbb)/tauS holds to 1e-4). Cause 2 (z > 1150): VH15's x_e start-up transient
   (last column z = 1429.3 is 2.5e-11 vs ~5e-18 one column earlier; checked). Cbar 0.3-0.5%: E/kT scale 5.2e-4.
 - Scripts: /tmp/claude-118805/s/377619774023/scratchpad/abar_check/ (fp2.py, combo*.py, cfit.py, exp1.py).
+
+### 2026-12-03 ~00:00 UTC: queue (coordinator order)
+1. R07 items (1)-(2): CPU first order running (ganymede, <=34 procs); post-processing r07/after_kinds.sh queued
+   (optical depth, local 3LA, stage 5 for base/frozen/frozen_src/base_src/base_dop0/base_dopold, full k and k>=karr[44]).
+2. Doppler (a)-(c): base_dop0 (PMHD_DOPPLER_TERMS=0), base_dopold (PMHD_DOP_SIGN_OLD=1), vrms from cross_corr
+   (v_rms^2 = (|eps|/4)(Lambda/2pi)^eps (vxrms+vyrms+vzrms), angle averages store H*Phi = ikv).
+3. Recoil bound: PMHD_AB_SCALE=1.033 at 2506 pG (TLA + source), rough estimate.
+4. Table builder on GPU + PMHD_RECOIL (subagent, clone ../tables-gpu, branch tables-gpu; <=2 GCDs/32 CPUs on sirius).
+- GPU first-order port: Magnus-4 solutions 3-5 orders closer to tight Radau (rtol 1e-11) than production CPU at kind 30
+  (TCR b: 1e-10 vs 3e-4; Saha alf 9e-8 vs 1e-4), so GPU-vs-CPU per-mode differences are CPU solver error.
+  Stiff modes: undamped Alfven oscillation ~5e4 rad per unit ln z at kind 0 -> ~1e5 steps for any method.
