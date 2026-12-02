@@ -10,7 +10,7 @@ estimate (y2 - y1)/15), mixed tolerance err_i / (atol_i + rtol max(|y_i|, |y2_i|
 Steps land exactly on every point of a uniform output grid in s (the production 10^4-point log z grids).
 
 expm: diagonal balancing (Osborne iterations with power-of-2 factors, exact), then scaling and squaring with a
-degree-18 Taylor polynomial at norm <= 1/2 (truncation < 1e-24 relative); the number of squarings is per element and
+degree-13 Taylor polynomial at norm <= 1/2 (truncation 0.5^14/14! < 1e-15 relative); the number of squarings is per element and
 the squaring loop runs only to the batch maximum.
 """
 import jax
@@ -18,6 +18,7 @@ import jax.numpy as jnp
 from jax import lax
 
 SQ3 = 3.0 ** 0.5
+TAYLOR_DEG = 13
 
 
 def _balance(A, iters=6):
@@ -46,7 +47,7 @@ def expm_balanced(A):
     n = A.shape[-1]
     I = jnp.broadcast_to(jnp.eye(n, dtype=A.dtype), A.shape)
     E = I
-    for j in range(18, 0, -1):                                           # Horner, Taylor degree 18
+    for j in range(TAYLOR_DEG, 0, -1):                                   # Horner
         E = I + (Bs @ E) / j
 
     def cond(c):

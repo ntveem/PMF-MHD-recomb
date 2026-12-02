@@ -122,3 +122,10 @@ if __name__ == "__main__":
               f"rej max {s['nrej'].max()}  ok {s['ok'].all()}", flush=True)
     save(out, [bind] * len(kinds), kinds, outdir)
     print("total", time.time() - t0, "s")
+    nth = len(P.theta)
+    print("per-kind max accepted steps (over theta):")
+    print("kind " + " ".join(f"{n:>9s}" for n in stats))
+    for j, kd in enumerate(kinds):
+        print(f"{kd:4d} " + " ".join(f"{int(st['nacc'][j*nth:(j+1)*nth].max()):9d}" for st in stats.values()))
+    np.savez(Path(outdir) / f"stats_b{bind}.npz", kinds=np.array(kinds), **{n + "_" + q: st[q] for n, st in stats.items() for q in ("nacc", "nrej", "ok")},
+             **{n + "_sec": st["sec"] for n, st in stats.items()})
