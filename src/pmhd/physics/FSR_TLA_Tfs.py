@@ -10,7 +10,7 @@ from scipy.interpolate import splrep, splev
 from pmhd import cons, pars
 from pmhd.physics.theta_pool import theta_map
 from pmhd.physics.ode_atol import solve_on_grid, SCALED as ode_atol_SCALED   # PMHD_ATOL_SCALED (addenda 20, 21); off: the production calls
-from pmhd.data.tables import tables_dir, ab_kind, freeze_ab_enabled
+from pmhd.data.tables import tables_dir, ab_kind, freeze_ab_enabled, ab_scale
 from pmhd.data.grids import (
     k_grid,
     theta_grid,
@@ -78,14 +78,15 @@ def main(input_bind, input_kind):
         cbarinterpmaster = pickle.load(f)
 
     nk_tab = len(abarinterpmaster)
+    _abs = ab_scale()   # PMHD_AB_SCALE, default 1
     if freeze_ab_enabled("first"):
         print("PMHD_FREEZE_AB=1: A0bar, B0bar held at the k -> 0 table entry", nk_tab - 1)
 
     def abarinterpfunc(z,kind):
-        return splev(z, abarinterpmaster[ab_kind(kind, nk_tab, "first")])
+        return _abs * splev(z, abarinterpmaster[ab_kind(kind, nk_tab, "first")])
 
     def bbarinterpfunc(z,kind):
-        return splev(z, bbarinterpmaster[ab_kind(kind, nk_tab, "first")])
+        return _abs * splev(z, bbarinterpmaster[ab_kind(kind, nk_tab, "first")])
 
     def cbarinterpfunc(z,kind):
         return splev(z, cbarinterpmaster[kind])

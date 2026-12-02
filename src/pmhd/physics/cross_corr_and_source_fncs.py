@@ -19,7 +19,7 @@ from scipy.linalg import solve_banded as sb
 import pickle
 
 from pmhd import cons, pars
-from pmhd.data.tables import tables_dir, ab_kind, freeze_ab_enabled
+from pmhd.data.tables import tables_dir, ab_kind, freeze_ab_enabled, ab_scale
 from pmhd.data.grids import (
     k_grid, z_grid, eps_grid,
     load_or_generate_B0arr
@@ -54,14 +54,15 @@ def main(input_bind, input_epsind):
         cbarinterpmaster = pickle.load(f)
 
     nk_tab = len(abarinterpmaster)
+    _abs = ab_scale()   # PMHD_AB_SCALE, default 1
     if freeze_ab_enabled("src"):
         print("PMHD_FREEZE_AB_SRC=1: A0bar, B0bar held at the k -> 0 table entry", nk_tab - 1)
 
     def abarinterpfunc(z,kind):
-        return splev(z, abarinterpmaster[ab_kind(kind, nk_tab, "src")])
+        return _abs * splev(z, abarinterpmaster[ab_kind(kind, nk_tab, "src")])
 
     def bbarinterpfunc(z,kind):
-        return splev(z, bbarinterpmaster[ab_kind(kind, nk_tab, "src")])
+        return _abs * splev(z, bbarinterpmaster[ab_kind(kind, nk_tab, "src")])
 
     def cbarinterpfunc(z,kind):
         return splev(z, cbarinterpmaster[kind])

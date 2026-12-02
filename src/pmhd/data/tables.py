@@ -68,3 +68,10 @@ def freeze_ab_enabled(stage="first"):
 def ab_kind(kind, nk, stage="first"):
     """Table index for A0bar/B0bar at wavenumber index `kind` (the smallest-k entry when frozen)."""
     return nk - 1 if freeze_ab_enabled(stage) else kind
+
+
+# Recoil-size check (2026-12): PMHD_AB_SCALE=f multiplies A0bar and B0bar by f everywhere they are read through
+# ab_scale() (first-order TLA and second-order source); default 1 (production). E.g. 1.033 ~ the missing atomic recoil
+# at z = 1100 (kernel-table check, LOG.md).
+def ab_scale():
+    return float(os.environ.get("PMHD_AB_SCALE", "1"))

@@ -20,3 +20,20 @@ Base: d8f7f36 (Jonathan's PMF-MHD-recomb, Oct 2026). Briefs: ../briefs/common.md
   PMHD_ATOL_SCALED=0 (= data_final4, the data set behind final_results.npz), PMHD_NPROC=17, 2 kinds at a time, nice 5.
   Outputs /home/tejaswi/Work/pmf-gpu/data/r07/{base,frozen,frozen_src}. Drivers r07/run_kind.sh, r07/run_stage5.sh,
   r07/local3la.py. Kind 30 takes ~10 s per stage.
+
+### Task 1 prep: JAX on sirius (subagent, 2026-12-02)
+- Env `/home/teja/venvs/jax-rocm` (uv, CPython 3.12.16): jax/jaxlib 0.12.1 + `jax-rocm10-plugin`/`jax-rocm10-pjrt`
+  0.12.1.post1 (the rocm7 plugin needs libamd_smi.so.26, absent; rocm10 loads from /opt/rocm 10.1, no LD_LIBRARY_PATH),
+  diffrax 0.7.2, equinox 0.13.8, scipy 1.18.1, numpy 2.5.5. Activate: `source /home/teja/venvs/jax-rocm-env.sh`;
+  call `jax.config.update("jax_enable_x64", True)`. Tests in /home/teja/jax-rocm-test/ (jobs 15975, 15976, 15978).
+- float64 on MI250 works (matmul, batched solve, eigh/svd/qr/fft...). Diffrax Kvaerno5 Robertson x1024: compile 2.8 s,
+  run 2.7 s, ~2.2 ms per step independent of batch size up to ~32k: GPU throughput needs large batches, and the
+  per-step overhead argues for a lean hand-written batched stepper (linear ODEs, exact Jacobian) over generic diffrax.
+- JAX preallocates 75% of GPU memory; set XLA_PYTHON_CLIENT_PREALLOCATE=false when sharing.
+
+### Kernel tables vs VH15 (subagent, 2026-12-02; reported to coordinator)
+- repo/VH15 Abar at matched k: 0.966 (z 800), 0.964 (1100), 0.952 (1200), 0.905 (1300), 0.49 (1400), 0.14 (1422, k->0).
+- Cause 1 (~3.5% at z < 1150): no atomic recoil in the repo's line Fokker-Planck operator (consistent with its background;
+  k->0 identity Abar/(1+psc Cbar) = (feq - fbb)/tauS holds to 1e-4). Cause 2 (z > 1150): VH15's x_e start-up transient
+  (last column z = 1429.3 is 2.5e-11 vs ~5e-18 one column earlier; checked). Cbar 0.3-0.5%: E/kT scale 5.2e-4.
+- Scripts: /tmp/claude-118805/s/377619774023/scratchpad/abar_check/ (fp2.py, combo*.py, cfit.py, exp1.py).
