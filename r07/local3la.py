@@ -84,16 +84,22 @@ for kind in range(len(karr)):
         dmm[kind] = pickle.load(f)["deltamdeltambar"]
 
 out = dict(z=zarr, epsinds=np.array(epsinds), eps=epsarr[epsinds])
-loc = []; sah = []
+loc = []; sah = []; sah44 = []
 for ei in epsinds:
     e = epsarr[ei]
-    fa = np.zeros(len(zarr)); dr = np.zeros(len(zarr))
+    fa = np.zeros(len(zarr)); dr = np.zeros(len(zarr)); dr44 = np.zeros(len(zarr))
     for zind in range(len(zarr)):
         fh = splrep(karr[:NK_LOC][::-1], karr[:NK_LOC][::-1] ** (e - 1) * fullbar[::-1, zind])
         fa[zind] = abs(e) / (4 * kLamb ** e) * splint(karr[NK_LOC], karr[0], fh)
-        dr[zind] = abs(e) / 4 * (Lambda / (2 * np.pi)) ** e * splint(karr[-1], karr[0], splrep(np.flip(karr), np.flip(karr ** (e - 1) * dmm[:, zind])))
+        sp = splrep(np.flip(karr), np.flip(karr ** (e - 1) * dmm[:, zind]))
+        dr[zind] = abs(e) / 4 * (Lambda / (2 * np.pi)) ** e * splint(karr[-1], karr[0], sp)
+        dr44[zind] = abs(e) / 4 * (Lambda / (2 * np.pi)) ** e * splint(karr[NK_LOC], karr[0], sp)
     loc.append(fa / 2 / eps_mod ** 2)
-    sah.append(-xesaha_full(zarr) * dr * (1 - xesaha_full(zarr)) / (2 - xesaha_full(zarr)) ** 3)
-out["local3la"] = np.array(loc); out["localsaha"] = np.array(sah); out["fullbar"] = fullbar
+    xs = xesaha_full(zarr)
+    sah.append(-xs * dr * (1 - xs) / (2 - xs) ** 3)
+    sah44.append(-xs * dr44 * (1 - xs) / (2 - xs) ** 3)
+# local3la: k >= karr[44] only (as Fig 07); localsaha: all k (as Fig 07); localsaha_k44: k >= karr[44]
+out["local3la"] = np.array(loc); out["localsaha"] = np.array(sah); out["localsaha_k44"] = np.array(sah44)
+out["fullbar"] = fullbar
 np.savez(DATA / f"r07_local_B{pg}pG.npz", **out)
 print("saved", DATA / f"r07_local_B{pg}pG.npz", time.ctime())

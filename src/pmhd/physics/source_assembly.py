@@ -21,6 +21,7 @@ The expressions below are a VERBATIM extraction of the bodies previously inlined
 ``ang_avg_dict_master['X'][:,zind]`` -> ``bars['X']``), so the power-spectrum path is
 bit-for-bit unchanged.  This is regression-checked against the committed paper data.
 """
+import os
 import numpy as np
 from scipy.interpolate import splrep, splev, splint
 from scipy.integrate import solve_ivp
@@ -53,12 +54,17 @@ def splint_reducer(karr, eps):
     Reproduces the inline expression used throughout the original
     ``cross_corr_and_source_fncs.py`` exactly.
     """
+    # R07 diagnostic (branch r07-test): PMHD_KMIN_KIND=n integrates only k >= karr[n] (the spline still uses every
+    # node), e.g. n = 44 for the k range of Fig 07's local-3LA curve. Unset: the full grid (production).
+    kmin_kind = os.environ.get("PMHD_KMIN_KIND")
+    klo = karr[-1] if kmin_kind is None else karr[int(kmin_kind)]
+
     def reduce_k(arr, n, pre=None):
         # `pre` is folded into the weight BEFORE multiplying the integrand so that the
         # floating-point association matches the original inline expressions exactly
         # (e.g. cont_source's  k**(eps-1) * kappa * (...) ).
         w = karr**(eps - n) if pre is None else karr**(eps - n) * pre
-        return splint(karr[-1], karr[0], splrep(np.flip(karr), np.flip(w * arr)))
+        return splint(klo, karr[0], splrep(np.flip(karr), np.flip(w * arr)))
     return reduce_k
 
 
