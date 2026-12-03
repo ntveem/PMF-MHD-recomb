@@ -6,8 +6,8 @@ kind-68 A0 to 7 digits (builder, tables_8435_recoil).  VH15: Abar.dat at its sma
 Usage: python r07/vh15_recoil.py VH15_DIR"""
 import sys, pickle, numpy as np
 from scipy.interpolate import splev
-sys.path.insert(0, "/tmp/claude-118805/s/377619774023/scratchpad/abar_check")
-from fp2 import kernels0                       # k -> 0 Fokker-Planck line solve with recoil drift eta
+sys.path.insert(0, __file__.rsplit("/", 1)[0])
+from recoil_k0 import kernels0                  # k -> 0 Fokker-Planck line solve with recoil drift eta
 from pmhd import pars, cons
 from pmhd.data.tables import tables_dir
 D = sys.argv[1]
