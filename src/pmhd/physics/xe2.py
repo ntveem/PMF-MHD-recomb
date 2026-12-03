@@ -62,6 +62,11 @@ def main(input_bind, input_epsind):
 
      # Load source functions for given B_0 and eps
     sbar2 = np.load(source_fncs/f'ftot_B_{round(1e12*B0arr[input_bind])}pG_e{round(epsarr[input_epsind],3)}.npy')
+    # Diagnostic (off by default): PMHD_SBAR_ZERO=1 drops the uniform second-order mean photon source sbar (= ftot:
+    # fred11 + fproc + fadveclens + fred20 [+ fdop + fdopbar + fv2] [+ fgrav11]); the A^(2)/C^(2) mean-field terms
+    # (abar2, cbar2) and the <delta f00 delta x_e> cross terms are kept.
+    if os.environ.get("PMHD_SBAR_ZERO", "0") == "1":
+        sbar2 = np.zeros_like(sbar2)
     
     # Load in cross correlations for given B_0 and eps
     with open(cross_corrsave/f'cross_corr_B_{round(1e12*B0arr[input_bind])}pG_e{round(epsarr[input_epsind],3)}.pkl', 'rb') as f:

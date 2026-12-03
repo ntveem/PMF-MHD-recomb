@@ -107,3 +107,12 @@ cross −2.811e-3/−4.258e-3/−4.517e-3/−4.456e-3/−3.001e-3/−1.302e-3; c
 ## 2026-12-03 (C) conv variant (width-converged E(k, z), data/r07/dnum, 14 z × 69 k; k→0 dnum = wing deficit w to 3 digits)
 2506 pG, ε = −0.1: min Δxₑ −3.980023e-3 (1305), +0.37 % vs base; Δz* 0.740614 (+0.0037). (add +0.09 % / 0.743323;
 mult +0.74 % / 0.760803.) Note for Jonathan: r07/NOTE_for_Jonathan.md.
+
+### 2026-12-03 ~10:30 UTC: R07 with the uniform second-order mean photon source sbar zeroed (coordinator, Teja-approved)
+- Switch PMHD_SBAR_ZERO=1 in xe2.py (off by default): sbar2 = ftot = fred11 + fproc + fadveclens + fred20 + fdop + fdopbar
+  + fv2 + fgrav11 (all on in the validated run) set to 0. Kept: abar2 (A^(2)) and cbar2 (C^(2)) terms, <df00 dxe>, <dfeq dxe>.
+- Runs: data/r07/sbar_on (control, reproduces data/r07/base xe2 bit for bit), data/r07/sbar0. xe2 + visib only, on top of
+  base's cross_corr/source_fncs/ang_avg (symlinks); split via r07/split.py (logs data/r07/split_sbar_{on,0}.log). Ganymede CPU.
+- sbar on/off: min Dxe -3.965520e-3 (1305) / -2.127442e-3 (1387); Dz* 0.736874 / -0.498434.
+  z 1300: mean +2.4022e-3 / +4.8992e-3, cross -6.3645e-3 (both), total -3.9623e-3 / -1.4653e-3.
+  z 1100: mean +1.7850e-3 / +3.6386e-3, cross -3.1758e-3 (both), total -1.3907e-3 / +4.6290e-4.
