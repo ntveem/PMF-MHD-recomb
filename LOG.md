@@ -57,3 +57,14 @@ baseline = final_results to 3.0e-7 of |min|. min dxe (z) / Delta z*:
   k >= karr[44] (7.7/Mpc) changes every RT curve by <= 4e-10.  Frozen != local 3LA (factor ~2).
 Doppler: DOPPLER_TERMS=0 -3.9638e-3 (1306) / 0.735173; DOP_SIGN_OLD=1 -3.9621e-3 (1306) / 0.733472.
 v_rms = sqrt[(|eps|/4)(Lambda/2pi)^eps (vx+vy+vz)rms] = 6.49 km/s (z 1300), 17.65 km/s (z 1100); c Delta_H 7.65, 7.04.
+
+### 2026-12-03 ~01:20 UTC: RT vs local 3LA per k (r07/perk.py -> data/r07/perk/perk_lowk.npz)
+Per-k Delta x_e RT/local at z 1300: kinds 36-39 (48.7-24.4/Mpc) 2.18/2.44/2.89/3.93; kinds 40-43 near zero crossings.
+First-order dxe RT/local ~2 already (theta-independent). k->0 coefficients of FSRTLAmag = linearised RHSsobpert2
+(Theta 1e-4, delta/dxe 1-4%); Bbar0/Abar0 = -1/3. Reintegration of the dxe equation with stored delta/Theta reproduces
+stored base/frozen to 5 digits; kind 36 theta 15 dxe(1300): base 1.447e-2, AB frozen 1.095e-2, C frozen 1.179e-2,
+all frozen 7.94e-3, local 7.26e-3. Cause: P_esc = (1 - pab C)/(1 + psc C) with pab C = 0.99999 -> P_esc(k)/Sobolev
+1.36 (48.7/Mpc) ... 1.066 (k->0) at z 1300. Frozen runs kept C(k). Residual at k->0: table P_esc 6.6% (z 1300) /
+3.7% (1100) above Sobolev.
+v structure fn (sep.-averaged): z 1300: 0.70/1.33/2.70 km/s at 1/2/5 kpc; z 1100: 1.25/2.46/5.48 km/s.
+Batched GPU 7 fields (job 16040): 483 units, one 512-unit chunk, 2100 s, 0.230 units/s (single field 0.078), gfx 93%.
