@@ -72,3 +72,9 @@ Batched GPU 7 fields (job 16040): 483 units, one 512-unit chunk, 2100 s, 0.230 u
 ## 2026-12-03 Spline-in-z check (solver-session heads-up)
 - Table bars are splined in z (Δz = 1 nodes). True fullk at half-integer z (1500.5, 1300.5, 1100.5, 900.5; kinds 68/43/36/20) vs the spline: C̄ ≤ 1.4e-9 rel, Ā ≤ 1.5e-9 rel; the cancelling numerator 1 − p_ab C̄ (p_ab exact, C̄ splined) ≤ 4.0e-5 rel (worst z 1100.5). For scale: the mult P_esc run (k→0 numerator changed by ~3.5–6.6 %) moved min Δxₑ by 0.74 %, so a 4e-5 numerator error maps to ≲1e-6 rel in Δxₑ. Negligible; no Δz = 0.5 rerun needed.
 - PMHD_PESC_FIX=mult at 2506 pG, ε = −0.1: min Δxₑ −3.994965e-3 (z 1302) vs base −3.965520e-3 (1305); Δz* 0.760803 vs 0.736874. Over-corrects k ≳ 2 Mpc⁻¹ (tables width-converged there; see cbar_width.py) → upper bound only.
+
+## 2026-12-03 Rough recoil bound (PMHD_AB_SCALE = 1.033), 2506 pG, ε = −0.1
+- GPU first order (tables_ab1033.npz, meta ab_scale 1.033) + CPU downstream (r07-test, PMHD_AB_SCALE=1.033 in the source).
+- min Δxₑ −3.895369e-3 (z 1306) vs GPU baseline −3.965529e-3 (1305): 1.77 % shallower. Δz* 0.717387 vs 0.736876: −0.0195 (−2.6 %).
+- ROUGH ESTIMATE: Ā, B̄ scaled uniformly in z and k by the z = 1100 k→0 recoil factor (recoil is +2.4 % at z 1300, +3.3 % at 1100, +3.9 % at 800 in Ā₀; finite-k recoil not computed); C̄, f2bars, P_esc not changed (recoil also raises k→0 P_esc by 2.1 % at z 1300).
+- (kind-18 angle average + cont/cc/xe2/visib rerun on ganymede after a neso memory-commit failure; all logs clean.)
