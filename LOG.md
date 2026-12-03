@@ -103,3 +103,7 @@ dtau–dtaudot cross −0.00035, both +0.00025.
 Local 3LA split (r07/local3la.py @ 20bb6ee → data/r07/base/r07_local_split_B2506pG.npz; total bitwise = old file):
 z 1400/1300/1268(min)/1200/1100/1000: mean +7.63e-4/+9.71e-4/+1.129e-3/+1.501e-3/+1.495e-3/+8.24e-4;
 cross −2.811e-3/−4.258e-3/−4.517e-3/−4.456e-3/−3.001e-3/−1.302e-3; cross/mean −3.68/−4.39/−4.00/−2.97/−2.01/−1.58.
+
+## 2026-12-03 (C) conv variant (width-converged E(k, z), data/r07/dnum, 14 z × 69 k; k→0 dnum = wing deficit w to 3 digits)
+2506 pG, ε = −0.1: min Δxₑ −3.980023e-3 (1305), +0.37 % vs base; Δz* 0.740614 (+0.0037). (add +0.09 % / 0.743323;
+mult +0.74 % / 0.760803.) Note for Jonathan: r07/NOTE_for_Jonathan.md.
