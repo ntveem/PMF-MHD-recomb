@@ -58,13 +58,16 @@ def splint_reducer(karr, eps):
     # node), e.g. n = 44 for the k range of Fig 07's local-3LA curve. Unset: the full grid (production).
     kmin_kind = os.environ.get("PMHD_KMIN_KIND")
     klo = karr[-1] if kmin_kind is None else karr[int(kmin_kind)]
+    # R07 diagnostic: PMHD_KMAX_MPC=K integrates only k <= K Mpc^-1 (spline on every node). Unset: full grid.
+    kmax_mpc = os.environ.get("PMHD_KMAX_MPC")
+    khi = karr[0] if kmax_mpc is None else min(karr[0], float(kmax_mpc) / cons.mpc)
 
     def reduce_k(arr, n, pre=None):
         # `pre` is folded into the weight BEFORE multiplying the integrand so that the
         # floating-point association matches the original inline expressions exactly
         # (e.g. cont_source's  k**(eps-1) * kappa * (...) ).
         w = karr**(eps - n) if pre is None else karr**(eps - n) * pre
-        return splint(klo, karr[0], splrep(np.flip(karr), np.flip(w * arr)))
+        return splint(klo, khi, splrep(np.flip(karr), np.flip(w * arr)))
     return reduce_k
 
 

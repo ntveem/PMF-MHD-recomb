@@ -116,3 +116,8 @@ mult +0.74 % / 0.760803.) Note for Jonathan: r07/NOTE_for_Jonathan.md.
 - sbar on/off: min Dxe -3.965520e-3 (1305) / -2.127442e-3 (1387); Dz* 0.736874 / -0.498434.
   z 1300: mean +2.4022e-3 / +4.8992e-3, cross -6.3645e-3 (both), total -3.9623e-3 / -1.4653e-3.
   z 1100: mean +1.7850e-3 / +3.6386e-3, cross -3.1758e-3 (both), total -1.3907e-3 / +4.6290e-4.
+- k_max split of sbar (r07/sbar_kcut.py; PMHD_KMAX_MPC hook in splint_reducer, off by default; runs data/r07/kc_K, ftot cut
+  at k <= K, x1s2/visib with full cross terms; K above the grid reproduces base ftot exactly). Share of sbar's contribution
+  (mean 1300 -2.497e-3, mean 1100 -1.854e-3, Dz* +1.2353) from k <= K [1/Mpc], mean(1300) / mean(1100) / Dz*:
+  1e2 0.035/0.078/0.116; 1e3 0.566/0.578/0.607; 1e4 0.892/0.904/0.915; 3e4 0.961/0.965/0.969; 8.7e4 0.988/0.988/0.989;
+  1e5 0.991/0.991/0.991 (grid ends at 1.94e5). Log: data/r07/sbar_kcut.log.
