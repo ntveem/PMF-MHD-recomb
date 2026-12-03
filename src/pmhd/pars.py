@@ -526,6 +526,42 @@ def FSRsahaalf(z, vect, k, theta, Bin,xesaha_full):
 
 
 
+### R07 diagnostic (branch r07-test): escape-probability numerator 1 - p_ab Cbar of the moment tables.
+### The tables solve the line on x in [-1000, 1000] Doppler widths with a Voigt profile normalised on the whole line,
+### so the profile mass outside the grid, w(z) = 1 - int_{-1000}^{1000} phi dx (~5e-7), appears as escape:
+### P_esc(k -> 0) = 1.066 x Sobolev at z = 1300 (1.036 at 1100). PMHD_PESC_FIX (default off = production):
+###   add  : 1 - p_ab Cbar -> 1 - p_ab Cbar - w(z)        (removes the missing wing mass; k -> 0 = Sobolev to 1e-5)
+###   mult : P_esc(k) -> P_esc(k) * P_Sob / P_esc(k -> 0)  (renormalised so that the k -> 0 value is Sobolev)
+_PESC_FIX = os.environ.get("PMHD_PESC_FIX", "")
+_pesc_cache = {}
+def _wing_deficit_tck():
+    if "w" not in _pesc_cache:
+        from scipy.interpolate import splint as _splint
+        xg = np.linspace(-1000.0, 1000.0, 100001); zg = np.arange(590.0, 1911.0)
+        w = np.array([1 - _splint(xg[0], xg[-1], splrep(xg, voigt(xg, zz))) for zz in zg])
+        _pesc_cache["w"] = splrep(zg, w)
+    return _pesc_cache["w"]
+def _mult_tck():
+    if "m" not in _pesc_cache:
+        import pickle
+        from pmhd.data.tables import tables_dir
+        with open(tables_dir() / "cbarinterpmaster.pkl", "rb") as f:
+            c0 = pickle.load(f)[-1]
+        zg = np.arange(600.0, 1901.0); c = splev(zg, c0); pa = pab(zg); t = taus(zg, xe_full)
+        _pesc_cache["m"] = splrep(zg, ((1 - np.exp(-t)) / t) * (1 + (1 - pa) * c) / (1 - pa * c))
+    return _pesc_cache["m"]
+def pesc_numerator(z, cbar):
+    """1 - p_ab(z) cbar, with the PMHD_PESC_FIX correction (see above)."""
+    num = 1 - pab(z) * cbar
+    if _PESC_FIX == "add":
+        return num - splev(z, _wing_deficit_tck())
+    if _PESC_FIX == "mult":
+        return num * splev(z, _mult_tck())
+    if _PESC_FIX:
+        raise ValueError(f"PMHD_PESC_FIX={_PESC_FIX!r}: use add or mult")
+    return num
+
+
 def FSRTLAmag(z, vect, k, kind, theta, Bin, xe_full, xe_full_He, abarinterp, bbarinterp, cbarinterp, Acon, B1con, B2con):
 
     r"""
@@ -550,7 +586,7 @@ def FSRTLAmag(z, vect, k, kind, theta, Bin, xe_full, xe_full_He, abarinterp, bba
         return 1 - Acon(z)/(k*(1+z)) * np.arctan((k*(1+z))/Acon(z))
 
     def pesc(kind,z):
-        return (1 -  pab(z) * cbarinterp(z,kind) )/ (
+        return pesc_numerator(z, cbarinterp(z,kind))/ (
             1 + (1 -  pab(z)) * cbarinterp(z,kind) )
 
     def P3LA(kind,z):
@@ -642,7 +678,7 @@ def FSRTLAmag_Tb(z, vect, k, kind, theta, Bin, xe_full, xe_full_He, abarinterp, 
         return 1 - Acon(z)/(k*(1+z)) * np.arctan((k*(1+z))/Acon(z))
 
     def pesc(kind,z):
-        return (1 -  pab(z) * cbarinterp(z,kind) )/ (
+        return pesc_numerator(z, cbarinterp(z,kind))/ (
             1 + (1 -  pab(z)) * cbarinterp(z,kind) )
 
     def P3LA(kind,z):

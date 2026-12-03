@@ -124,21 +124,21 @@ def build_abg(zarr, karr, abarinterpfunc, bbarinterpfunc, cbarinterpfunc, xe_ful
 
     for k in range(len(karr)):
         alphaeq[:,k] = (
-            3* cons.Alya *  ( (1 - cbarinterpfunc(zarr,k)* paball)/( 1 + cbarinterpfunc(zarr,k)* pscall ) )  + cons.L2s1s + 4*betaball
+            3* cons.Alya *  ( pars.pesc_numerator(zarr, cbarinterpfunc(zarr,k))/( 1 + cbarinterpfunc(zarr,k)* pscall ) )  + cons.L2s1s + 4*betaball
         )**(-1) *(
             nhall * ((xearr**2)/(1-xearr) ) * alphaball +
             3* cons.Alya * ( abarinterpfunc(zarr,k)/( 1 + cbarinterpfunc(zarr,k)*pscall )  )
         )
 
         betaeq[:,k] = (
-            3* cons.Alya *  ( (1 - cbarinterpfunc(zarr,k)* paball)/( 1 + cbarinterpfunc(zarr,k)* pscall ) )  + cons.L2s1s + 4*betaball
+            3* cons.Alya *  ( pars.pesc_numerator(zarr, cbarinterpfunc(zarr,k))/( 1 + cbarinterpfunc(zarr,k)* pscall ) )  + cons.L2s1s + 4*betaball
         )**(-1) *(
             nhall * (xearr**2)/(1-xearr) * alphaball + ( 2 * nhall * alphaball * xearr ) -
             3* cons.Alya * ( abarinterpfunc(zarr,k)/( 1 + cbarinterpfunc(zarr,k)*pscall)  )
         )
 
         gammaeq[:,k] = (
-            3* cons.Alya *  ( (1 - cbarinterpfunc(zarr,k)* paball)/( 1 + cbarinterpfunc(zarr,k)* pscall ) )  + cons.L2s1s + 4*betaball
+            3* cons.Alya *  ( pars.pesc_numerator(zarr, cbarinterpfunc(zarr,k))/( 1 + cbarinterpfunc(zarr,k)* pscall ) )  + cons.L2s1s + 4*betaball
         )**(-1) *(
             3* cons.Alya * ( bbarinterpfunc(zarr,k)/( 1 +  cbarinterpfunc(zarr,k)*pscall)  )
         )
@@ -508,7 +508,7 @@ def solve_x1squad(zarr, cross_corr, sbar2, abar2, cbar2, cont, xe_full,
         def cbar2interp(z):
             return splev(z, _tck_cbar2)
         def pesc2(z):
-            return (1-pars.pab(z)*cbar2interp(z)) / (1 + (1-pars.pab(z))*cbar2interp(z))
+            return pars.pesc_numerator(z, cbar2interp(z)) / (1 + (1-pars.pab(z))*cbar2interp(z))
 
         def P3LA2(z):
             return (3*cons.Alya * pesc2(z) + cons.L2s1s)/(
