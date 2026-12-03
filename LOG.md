@@ -78,3 +78,18 @@ Batched GPU 7 fields (job 16040): 483 units, one 512-unit chunk, 2100 s, 0.230 u
 - min Δxₑ −3.895369e-3 (z 1306) vs GPU baseline −3.965529e-3 (1305): 1.77 % shallower. Δz* 0.717387 vs 0.736876: −0.0195 (−2.6 %).
 - ROUGH ESTIMATE: Ā, B̄ scaled uniformly in z and k by the z = 1100 k→0 recoil factor (recoil is +2.4 % at z 1300, +3.3 % at 1100, +3.9 % at 800 in Ā₀; finite-k recoil not computed); C̄, f2bars, P_esc not changed (recoil also raises k→0 P_esc by 2.1 % at z 1300).
 - (kind-18 angle average + cont/cc/xe2/visib rerun on ganymede after a neso memory-commit failure; all logs clean.)
+
+## 2026-12-03 (D) Clean local-limit test, 2506 pG, ε = −0.1 (r07/run_variant.sh)
+Ā, B̄, C̄ frozen at the k→0 entry (kind 68) in first order (PMHD_FREEZE_AB, PMHD_FREEZE_C) and in the source
+(PMHD_FREEZE_AB_SRC, PMHD_FREEZE_C_SRC), plus every per-k f2bar moment column (PMHD_FREEZE_F2).
+| run | min Δxₑ (z) | Δz* | max|Δ − local3LA|/max|local3LA| |
+|---|---|---|---|
+| base | −3.9655e-3 (1305) | 0.7369 | — |
+| frozen (Ā, B̄ first order only) | −1.7120e-3 (1328) | 0.4043 | — |
+| local_lim (all frozen) | −3.4109e-3 (1272) | 0.7994 | 1.92 % (z 1368) |
+| local_lim + PESC_FIX=add (k→0 P_esc = Sobolev) | −3.3868e-3 (1270) | 0.8075 | 0.65 % (z 1156) |
+| local 3LA (r07/local3la.py) | −3.3883e-3 (1268) | n/a (xe2 only) | — |
+Pointwise ratio local_lim_add / local 3LA: 1.012, 1.011, 1.002, 0.994, 0.989, 0.999, 1.025 at z = 1500 … 900 (step 100).
+The RT code in its k→0 limit reproduces the local 3LA to 0.04 % at the minimum once the ±1000 wing artefact is removed;
+the residual 1.9 % in local_lim is that artefact. The transport-vs-local gap (base vs local: 17 %) is therefore entirely
+the k dependence of the escape kernels (Ā, B̄, C̄, f2bars), not a code inconsistency.
