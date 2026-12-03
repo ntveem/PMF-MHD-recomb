@@ -10,7 +10,7 @@ from scipy.interpolate import splrep, splev
 from pmhd import cons, pars
 from pmhd.physics.theta_pool import theta_map
 from pmhd.physics.ode_atol import solve_on_grid, SCALED as ode_atol_SCALED   # PMHD_ATOL_SCALED (addenda 20, 21); off: the production calls
-from pmhd.data.tables import tables_dir, ab_kind, freeze_ab_enabled, ab_scale
+from pmhd.data.tables import tables_dir, ab_kind, freeze_ab_enabled, ab_scale, c_kind, freeze_c_enabled
 from pmhd.data.grids import (
     k_grid,
     theta_grid,
@@ -89,7 +89,7 @@ def main(input_bind, input_kind):
         return _abs * splev(z, bbarinterpmaster[ab_kind(kind, nk_tab, "first")])
 
     def cbarinterpfunc(z,kind):
-        return splev(z, cbarinterpmaster[kind])
+        return splev(z, cbarinterpmaster[c_kind(kind, nk_tab, "first")])
 
     zend = 600
 

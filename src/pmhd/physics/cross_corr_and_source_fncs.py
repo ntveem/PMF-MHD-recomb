@@ -19,7 +19,7 @@ from scipy.linalg import solve_banded as sb
 import pickle
 
 from pmhd import cons, pars
-from pmhd.data.tables import tables_dir, ab_kind, freeze_ab_enabled, ab_scale
+from pmhd.data.tables import tables_dir, ab_kind, freeze_ab_enabled, ab_scale, c_kind, freeze_c_enabled
 from pmhd.data.grids import (
     k_grid, z_grid, eps_grid,
     load_or_generate_B0arr
@@ -65,7 +65,7 @@ def main(input_bind, input_epsind):
         return _abs * splev(z, bbarinterpmaster[ab_kind(kind, nk_tab, "src")])
 
     def cbarinterpfunc(z,kind):
-        return splev(z, cbarinterpmaster[kind])
+        return splev(z, cbarinterpmaster[c_kind(kind, nk_tab, "src")])
 
 
     ## alpha/beta/gamma prefactors -- now built by pmhd.physics.source_assembly.build_abg so

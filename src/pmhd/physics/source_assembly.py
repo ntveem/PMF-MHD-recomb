@@ -163,6 +163,11 @@ def build_abg(zarr, karr, abarinterpfunc, bbarinterpfunc, cbarinterpfunc, xe_ful
 def unpack_f2bars(f2bars_m0_master, f2bars_m1_master, f2bars_p1_master):
     """Unpack the per-k Lyman-alpha Boltzmann moment columns needed by :func:`assemble_at_z`."""
     m0, m1, p1 = f2bars_m0_master, f2bars_m1_master, f2bars_p1_master
+    from pmhd.data.tables import freeze_f2_enabled
+    if freeze_f2_enabled():   # (D) local-limit test: every per-k column at its k -> 0 (last) entry
+        fr = lambda d: {key: (np.broadcast_to(v[-1:], v.shape).copy() if (np.ndim(v) >= 1 and np.shape(v)[0] > 1) else v)
+                        for key, v in d.items()}
+        m0, m1, p1 = fr(m0), fr(m1), fr(p1)
     out = _unpack_core(m0, m1, p1)
     # rest-frame-monopole (Doppler/aberration) keys: present only in tables built since 2026-09
     if 'Qdop_mom1_total' in m0:

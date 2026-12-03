@@ -70,6 +70,23 @@ def ab_kind(kind, nk, stage="first"):
     return nk - 1 if freeze_ab_enabled(stage) else kind
 
 
+# Clean local-limit test (D, 2026-12): also hold C0bar (PMHD_FREEZE_C first order, PMHD_FREEZE_C_SRC source) and the
+# second-order f2bar moment columns (PMHD_FREEZE_F2, every per-k column of f2bars_{m0,m1,p1} set to its k -> 0 entry)
+# at the k -> 0 table entry. Default 0: bit-identical to production.
+def freeze_c_enabled(stage="first"):
+    name = {"first": "PMHD_FREEZE_C", "src": "PMHD_FREEZE_C_SRC"}[stage]
+    return os.environ.get(name, "0") != "0"
+
+
+def c_kind(kind, nk, stage="first"):
+    """Table index for C0bar at wavenumber index `kind` (the smallest-k entry when frozen)."""
+    return nk - 1 if freeze_c_enabled(stage) else kind
+
+
+def freeze_f2_enabled():
+    return os.environ.get("PMHD_FREEZE_F2", "0") != "0"
+
+
 # Recoil-size check (2026-12): PMHD_AB_SCALE=f multiplies A0bar and B0bar by f everywhere they are read through
 # ab_scale() (first-order TLA and second-order source); default 1 (production). E.g. 1.033 ~ the missing atomic recoil
 # at z = 1100 (kernel-table check, LOG.md).
