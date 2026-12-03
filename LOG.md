@@ -93,3 +93,10 @@ Pointwise ratio local_lim_add / local 3LA: 1.012, 1.011, 1.002, 0.994, 0.989, 0.
 The RT code in its k→0 limit reproduces the local 3LA to 0.04 % at the minimum once the ±1000 wing artefact is removed;
 the residual 1.9 % in local_lim is that artefact. The transport-vs-local gap (base vs local: 17 %) is therefore entirely
 the k dependence of the escape kernels (Ā, B̄, C̄, f2bars), not a code inconsistency.
+
+## 2026-12-03 Δxₑ split and visibility pieces, 2506 pG, ε = −0.1 (r07/split.py → data/r07/split_base.log)
+Δxₑ = ⟨xₑ⁽²⁾⟩ (= −x1s⁽²⁾, volume mean) + ⟨δ_m δxₑ⟩ (cross), from data/r07/base (production chain; min = published).
+z 1400/1300/1200/1100/1000: mean +1.354e-3/+2.402e-3/+2.557e-3/+1.785e-3/+8.18e-4; cross −4.407e-3/−6.365e-3/−5.524e-3/−3.176e-3/−1.265e-3.
+The volume-mean ionisation goes UP; the negative Δxₑ (n_e-weighted) is entirely the density–ionisation correlation.
+Δz*: full 0.736874 (= stored); ⟨xₑ⁽²⁾⟩ only −1.2951; cross only +2.0611. Variance pieces: dtaurms/2 +0.00060,
+dtau–dtaudot cross −0.00035, both +0.00025.
