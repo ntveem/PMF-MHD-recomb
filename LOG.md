@@ -100,3 +100,6 @@ z 1400/1300/1200/1100/1000: mean +1.354e-3/+2.402e-3/+2.557e-3/+1.785e-3/+8.18e-
 The volume-mean ionisation goes UP; the negative Δxₑ (n_e-weighted) is entirely the density–ionisation correlation.
 Δz*: full 0.736874 (= stored); ⟨xₑ⁽²⁾⟩ only −1.2951; cross only +2.0611. Variance pieces: dtaurms/2 +0.00060,
 dtau–dtaudot cross −0.00035, both +0.00025.
+Local 3LA split (r07/local3la.py @ 20bb6ee → data/r07/base/r07_local_split_B2506pG.npz; total bitwise = old file):
+z 1400/1300/1268(min)/1200/1100/1000: mean +7.63e-4/+9.71e-4/+1.129e-3/+1.501e-3/+1.495e-3/+8.24e-4;
+cross −2.811e-3/−4.258e-3/−4.517e-3/−4.456e-3/−3.001e-3/−1.302e-3; cross/mean −3.68/−4.39/−4.00/−2.97/−2.01/−1.58.
