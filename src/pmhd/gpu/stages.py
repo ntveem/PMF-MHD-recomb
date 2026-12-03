@@ -23,6 +23,8 @@ from pmhd.data.grids import k_grid, theta_grid, load_or_generate_z_arrays, load_
 from pmhd.gpu.background import Tables
 from pmhd.gpu.systems import SYSTEMS
 from pmhd.gpu.magnus import make_integrator
+from pmhd.gpu import batching
+import json
 
 NOUT = 10 ** 4
 TOL_SCALE = float(os.environ.get("PMHD_GPU_TOL_SCALE", "1.0"))
@@ -99,6 +101,46 @@ class Pipeline:
         return np.einsum("bnm,bm->bn", pts, w)
 
 
+NCOMP_TOTAL = 2 + 4 + 2 + 4 + 2 + 5      # components stored per instance over the six stages
+
+
+def run_grid(P, binds, kinds, outdir, budget_gb=16.0, base_bucket=64, write=True, log=print):
+    """All first-order stages for the (bind, kind) units given, batched across fields: units sorted by stiffness,
+    chunked by a device-memory budget for the stored outputs, padded to geometric buckets.  Writes per-unit files
+    (CPU layout) and outdir/run_meta.json.  Returns the metadata."""
+    binds = np.asarray(binds); kinds = np.asarray(kinds)
+    nth = len(P.theta)
+    unit_bytes = nth * NCOMP_TOTAL * NOUT * 8
+    cost = batching.stiffness_cost(P.karr, pars.Btild(P.B0arr), kinds, binds)
+    chunks = batching.plan(cost, unit_bytes, budget_gb * 1e9)
+    buckets = batching.buckets_upto(max(len(c) for c in chunks), base=base_bucket)
+    meta = dict(budget_gb=budget_gb, unit_bytes=unit_bytes, buckets=buckets, nunits=int(len(binds)), chunks=[],
+                tol_scale=TOL_SCALE, tables=P.T.meta, devices=[str(d) for d in jax.devices()])
+    t_all = time.time()
+    for ci, idx in enumerate(chunks):
+        size = batching.bucket_for(len(idx), buckets)
+        pidx, nreal = batching.pad(idx, size)
+        t0 = time.time()
+        out, stats = P.run(list(binds[pidx]), list(kinds[pidx]))
+        dt = time.time() - t0
+        if write:
+            save({n: a[:nreal * nth] for n, a in out.items()}, list(binds[idx]), list(kinds[idx]), outdir)
+        rec = dict(chunk=ci, units=int(nreal), padded=int(size), instances=int(size * nth), sec=dt,
+                   cost_range=[float(cost[idx].min()), float(cost[idx].max())],
+                   stages={n: dict(sec=st["sec"], max_acc=int(st["nacc"][:nreal * nth].max()),
+                                   max_rej=int(st["nrej"][:nreal * nth].max()), ok=bool(st["ok"][:nreal * nth].all()))
+                           for n, st in stats.items()})
+        meta["chunks"].append(rec)
+        log(f"chunk {ci}: {nreal} units ({size} padded, {size*nth} instances) {dt:.1f} s; "
+            + " ".join(f"{n}:{v['sec']:.0f}s/{v['max_acc']}" for n, v in rec["stages"].items()))
+    meta["total_sec"] = time.time() - t_all
+    meta["units_per_sec"] = len(binds) / meta["total_sec"]
+    Path(outdir).mkdir(parents=True, exist_ok=True)
+    with open(Path(outdir) / "run_meta.json", "w") as f:
+        json.dump(meta, f, indent=1)
+    return meta
+
+
 def save(out, binds, kinds, outdir):
     """Write per-(bind, kind) files in the CPU layout under outdir/Tfs/B_{pG}pG/."""
     B0arr = load_or_generate_B0arr(); nth = 17
@@ -109,6 +151,19 @@ def save(out, binds, kinds, outdir):
         for n, arr in out.items():
             np.save(d / f"{names[n]}_k{kd}.npy", arr[j * nth:(j + 1) * nth])
 
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "grid":
+    # python -m pmhd.gpu.stages grid TABLES OUTDIR BUDGET_GB BINDSPEC   (BINDSPEC e.g. 0-60 or 10 or 0,10,20)
+    tab, outdir, budget, spec = sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5]
+    bl = sorted({int(b) for part in spec.split(",") for b in (range(int(part.split("-")[0]), int(part.split("-")[1]) + 1)
+                                                                 if "-" in part else [int(part)])})
+    print(jax.devices(), flush=True)
+    P = Pipeline(tab)
+    B, K = np.meshgrid(bl, np.arange(len(P.karr)), indexing="ij")
+    meta = run_grid(P, B.ravel(), K.ravel(), outdir, budget_gb=budget, log=lambda m: print(m, flush=True))
+    print(f"total {meta['total_sec']:.1f} s, {meta['units_per_sec']:.3f} units/s "
+          f"({meta['units_per_sec'] * len(P.theta):.1f} ODE instances/s, 6 stages each)")
+    sys.exit(0)
 
 if __name__ == "__main__":
     tab, outdir, bind = sys.argv[1], sys.argv[2], int(sys.argv[3])
