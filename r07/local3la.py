@@ -68,13 +68,19 @@ for kind in range(NK_LOC):
 for i in range(NTHETA):
     xeplus[:, 32 - i] = xeplus[:, i]; xeminus[:, 32 - i] = xeminus[:, i]; deltafull[:, 32 - i] = deltafull[:, i]
 xefullhold = (1 + eps_mod * deltafull) * xeplus + (1 - eps_mod * deltafull) * xeminus - 2 * xe_full(zarr)[None, None, :]
+# split (2026-12-03): volume-mean part x+ + x- - 2 xbar  and density-ionisation cross part eps delta (x+ - x-)
+xemeanhold = xeplus + xeminus - 2 * xe_full(zarr)[None, None, :]
+xecrosshold = eps_mod * deltafull * (xeplus - xeminus)
 print("theta=pi/2 node finite:", bool(np.all(np.isfinite(xefullhold[:, 16]))), flush=True)
 
-fullbar = np.zeros((NK_LOC, len(zarr)))
-for zind in range(len(zarr)):
-    for kind in range(NK_LOC):
-        fullbar[kind, zind] = splint(thetaarr_full[0], thetaarr_full[-1],
-                                     splrep(thetaarr_full, np.sin(thetaarr_full) * xefullhold[kind, :, zind]))
+def thetabar(h):
+    out = np.zeros((NK_LOC, len(zarr)))
+    for zind in range(len(zarr)):
+        for kind in range(NK_LOC):
+            out[kind, zind] = splint(thetaarr_full[0], thetaarr_full[-1],
+                                     splrep(thetaarr_full, np.sin(thetaarr_full) * h[kind, :, zind]))
+    return out
+fullbar = thetabar(xefullhold); meanbar = thetabar(xemeanhold); crossbar = thetabar(xecrosshold)
 
 # local Saha (dotted): needs deltamdeltambar_saha at this bind for all k
 import pickle
@@ -84,22 +90,26 @@ for kind in range(len(karr)):
         dmm[kind] = pickle.load(f)["deltamdeltambar"]
 
 out = dict(z=zarr, epsinds=np.array(epsinds), eps=epsarr[epsinds])
-loc = []; sah = []; sah44 = []
+loc = []; sah = []; sah44 = []; locm = []; locc = []
 for ei in epsinds:
     e = epsarr[ei]
-    fa = np.zeros(len(zarr)); dr = np.zeros(len(zarr)); dr44 = np.zeros(len(zarr))
+    fa = np.zeros(len(zarr)); dr = np.zeros(len(zarr)); dr44 = np.zeros(len(zarr)); fm = np.zeros(len(zarr)); fc = np.zeros(len(zarr))
     for zind in range(len(zarr)):
         fh = splrep(karr[:NK_LOC][::-1], karr[:NK_LOC][::-1] ** (e - 1) * fullbar[::-1, zind])
         fa[zind] = abs(e) / (4 * kLamb ** e) * splint(karr[NK_LOC], karr[0], fh)
+        for arr, bar in ((fm, meanbar), (fc, crossbar)):
+            arr[zind] = abs(e) / (4 * kLamb ** e) * splint(karr[NK_LOC], karr[0],
+                                                          splrep(karr[:NK_LOC][::-1], karr[:NK_LOC][::-1] ** (e - 1) * bar[::-1, zind]))
         sp = splrep(np.flip(karr), np.flip(karr ** (e - 1) * dmm[:, zind]))
         dr[zind] = abs(e) / 4 * (Lambda / (2 * np.pi)) ** e * splint(karr[-1], karr[0], sp)
         dr44[zind] = abs(e) / 4 * (Lambda / (2 * np.pi)) ** e * splint(karr[NK_LOC], karr[0], sp)
-    loc.append(fa / 2 / eps_mod ** 2)
+    loc.append(fa / 2 / eps_mod ** 2); locm.append(fm / 2 / eps_mod ** 2); locc.append(fc / 2 / eps_mod ** 2)
     xs = xesaha_full(zarr)
     sah.append(-xs * dr * (1 - xs) / (2 - xs) ** 3)
     sah44.append(-xs * dr44 * (1 - xs) / (2 - xs) ** 3)
 # local3la: k >= karr[44] only (as Fig 07); localsaha: all k (as Fig 07); localsaha_k44: k >= karr[44]
 out["local3la"] = np.array(loc); out["localsaha"] = np.array(sah); out["localsaha_k44"] = np.array(sah44)
-out["fullbar"] = fullbar
-np.savez(DATA / f"r07_local_B{pg}pG.npz", **out)
-print("saved", DATA / f"r07_local_B{pg}pG.npz", time.ctime())
+out["fullbar"] = fullbar; out["local3la_mean"] = np.array(locm); out["local3la_cross"] = np.array(locc)
+fn = DATA / f"r07_local{os.environ.get('PMHD_LOCAL_TAG', '')}_B{pg}pG.npz"
+np.savez(fn, **out)
+print("saved", fn, time.ctime())
