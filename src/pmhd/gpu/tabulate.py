@@ -45,6 +45,7 @@ KN_ZMIN, KN_ZMAX, KN_DS = 599.0, 1901.0, 1.0e-4
 BG_NAMES = ["tA", "tE", "tQ", "dragSahaHe", "fQ", "grav", "sP", "dragTLAHe", "tP", "tX"]
 TL_NAMES = ["b1", "b2", "Acon"]   # TLA-range background (B2con diverges where x_e = 1), on the kernel grid
 KN_NAMES = ["e1", "e2", "e3"]
+AB_SCALE = float(os.environ.get("PMHD_AB_SCALE", "1"))   # rough recoil bound: A-bar, B-bar times this (as tables.ab_scale on r07-test)
 
 
 def _background(z):
@@ -79,11 +80,11 @@ def _tla_background(z):
     return dict(b1=pars.B1con(z) / (H * (1 + z)), b2=pars.B2con(z) / (H * (1 + z)), Acon=pars.Acon(z))
 
 
-def _kernels(z, kind, abar, bbar, cbar, freeze_ab=False):
+def _kernels(z, kind, abar, bbar, cbar, freeze_ab=False, ab_scale=1.0):
     """e1, e2, e3 of FSRTLAmag for one wavenumber index (same expressions as pars.FSRTLAmag)."""
     z = np.asarray(z, dtype=float)
     ka = len(abar) - 1 if freeze_ab else kind
-    A = splev(z, abar[ka]); Bb = splev(z, bbar[ka]); C = splev(z, cbar[kind])
+    A = ab_scale * splev(z, abar[ka]); Bb = ab_scale * splev(z, bbar[ka]); C = splev(z, cbar[kind])
     pab = pars.pab(z); H = pars.H(z); x = pars.xe_full(z); nh = pars.nh(z)
     alphab = pars.alphab(z); betab = pars.betab(z)
     pesc = (1 - pab * C) / (1 + (1 - pab) * C)
@@ -116,11 +117,11 @@ def build(path, freeze_ab=None):
     nk = len(abar)
     kn = {n: np.zeros((nk, 4, len(s_kn) - 1)) for n in KN_NAMES}
     for kind in range(nk):
-        e = _kernels(np.exp(s_kn), kind, abar, bbar, cbar, freeze_ab)
+        e = _kernels(np.exp(s_kn), kind, abar, bbar, cbar, freeze_ab, AB_SCALE)
         for n in KN_NAMES:
             kn[n][kind] = _pieces(s_kn, e[n])
     meta = dict(bg_s0=s_bg[0], bg_ds=BG_DS, bg_n=len(s_bg), kn_s0=s_kn[0], kn_ds=KN_DS, kn_n=len(s_kn),
-                freeze_ab=bool(freeze_ab), gravity=float(pars.GRAVITY), tables_dir=str(td),
+                freeze_ab=bool(freeze_ab), ab_scale=AB_SCALE, gravity=float(pars.GRAVITY), tables_dir=str(td),
                 env={k: v for k, v in os.environ.items() if k.startswith("PMHD_")})
     np.savez(path, meta=json.dumps(meta),
              **{"bg_" + n: _pieces(s_bg, bg[n]) for n in BG_NAMES},
@@ -155,7 +156,7 @@ def check(path, nsample=4000, seed=1):
     with open(td / "cbarinterpmaster.pkl", "rb") as f: cbar = pickle.load(f)
     s = rng.uniform(np.log(600.0), np.log(1900.0), nsample // 4)
     for kind in [0, 20, 40, 68]:
-        e = _kernels(np.exp(s), kind, abar, bbar, cbar, meta["freeze_ab"])
+        e = _kernels(np.exp(s), kind, abar, bbar, cbar, meta["freeze_ab"], meta.get("ab_scale", 1.0))
         for n in KN_NAMES:
             c = d["kn_" + n][kind]; i = np.clip(((s - meta["kn_s0"]) / meta["kn_ds"]).astype(int), 0, c.shape[1] - 1)
             t = s - (meta["kn_s0"] + i * meta["kn_ds"])
