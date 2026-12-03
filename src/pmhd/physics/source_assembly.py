@@ -124,21 +124,21 @@ def build_abg(zarr, karr, abarinterpfunc, bbarinterpfunc, cbarinterpfunc, xe_ful
 
     for k in range(len(karr)):
         alphaeq[:,k] = (
-            3* cons.Alya *  ( pars.pesc_numerator(zarr, cbarinterpfunc(zarr,k))/( 1 + cbarinterpfunc(zarr,k)* pscall ) )  + cons.L2s1s + 4*betaball
+            3* cons.Alya *  ( pars.pesc_numerator(zarr, cbarinterpfunc(zarr,k), k)/( 1 + cbarinterpfunc(zarr,k)* pscall ) )  + cons.L2s1s + 4*betaball
         )**(-1) *(
             nhall * ((xearr**2)/(1-xearr) ) * alphaball +
             3* cons.Alya * ( abarinterpfunc(zarr,k)/( 1 + cbarinterpfunc(zarr,k)*pscall )  )
         )
 
         betaeq[:,k] = (
-            3* cons.Alya *  ( pars.pesc_numerator(zarr, cbarinterpfunc(zarr,k))/( 1 + cbarinterpfunc(zarr,k)* pscall ) )  + cons.L2s1s + 4*betaball
+            3* cons.Alya *  ( pars.pesc_numerator(zarr, cbarinterpfunc(zarr,k), k)/( 1 + cbarinterpfunc(zarr,k)* pscall ) )  + cons.L2s1s + 4*betaball
         )**(-1) *(
             nhall * (xearr**2)/(1-xearr) * alphaball + ( 2 * nhall * alphaball * xearr ) -
             3* cons.Alya * ( abarinterpfunc(zarr,k)/( 1 + cbarinterpfunc(zarr,k)*pscall)  )
         )
 
         gammaeq[:,k] = (
-            3* cons.Alya *  ( pars.pesc_numerator(zarr, cbarinterpfunc(zarr,k))/( 1 + cbarinterpfunc(zarr,k)* pscall ) )  + cons.L2s1s + 4*betaball
+            3* cons.Alya *  ( pars.pesc_numerator(zarr, cbarinterpfunc(zarr,k), k)/( 1 + cbarinterpfunc(zarr,k)* pscall ) )  + cons.L2s1s + 4*betaball
         )**(-1) *(
             3* cons.Alya * ( bbarinterpfunc(zarr,k)/( 1 +  cbarinterpfunc(zarr,k)*pscall)  )
         )

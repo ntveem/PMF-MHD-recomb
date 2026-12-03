@@ -550,15 +550,29 @@ def _mult_tck():
         zg = np.arange(600.0, 1901.0); c = splev(zg, c0); pa = pab(zg); t = taus(zg, xe_full)
         _pesc_cache["m"] = splrep(zg, ((1 - np.exp(-t)) / t) * (1 + (1 - pa) * c) / (1 - pa * c))
     return _pesc_cache["m"]
-def pesc_numerator(z, cbar):
-    """1 - p_ab(z) cbar, with the PMHD_PESC_FIX correction (see above)."""
+def _conv_tcks():
+    """conv mode: dnum(k, z) = num_1000(k) - num_inf(k) from r07/cbar_width_all.py (width-converged C-bar), splined in z;
+    PMHD_PESC_DNUM_DIR holds dnum_z{Z}.npz."""
+    if "c" not in _pesc_cache:
+        import glob
+        fs = sorted(glob.glob(os.path.join(os.environ["PMHD_PESC_DNUM_DIR"], "dnum_z*.npz")))
+        dat = sorted((float(np.load(f)["z"]), np.load(f)["dnum"]) for f in fs)
+        zs = np.array([d[0] for d in dat]); dn = np.array([d[1] for d in dat])      # (nz, nk)
+        _pesc_cache["c"] = [splrep(zs, dn[:, j]) for j in range(dn.shape[1])]
+    return _pesc_cache["c"]
+def pesc_numerator(z, cbar, kind=None):
+    """1 - p_ab(z) cbar, with the PMHD_PESC_FIX correction (see above). kind: wavenumber index (None = the
+    k-independent k -> 0 quantity, e.g. pesc2)."""
     num = 1 - pab(z) * cbar
+    if _PESC_FIX == "conv":
+        tck = _conv_tcks()
+        return num - splev(z, tck[-1 if kind is None else kind])
     if _PESC_FIX == "add":
         return num - splev(z, _wing_deficit_tck())
     if _PESC_FIX == "mult":
         return num * splev(z, _mult_tck())
     if _PESC_FIX:
-        raise ValueError(f"PMHD_PESC_FIX={_PESC_FIX!r}: use add or mult")
+        raise ValueError(f"PMHD_PESC_FIX={_PESC_FIX!r}: use add, mult or conv")
     return num
 
 
@@ -586,7 +600,7 @@ def FSRTLAmag(z, vect, k, kind, theta, Bin, xe_full, xe_full_He, abarinterp, bba
         return 1 - Acon(z)/(k*(1+z)) * np.arctan((k*(1+z))/Acon(z))
 
     def pesc(kind,z):
-        return pesc_numerator(z, cbarinterp(z,kind))/ (
+        return pesc_numerator(z, cbarinterp(z,kind), kind)/ (
             1 + (1 -  pab(z)) * cbarinterp(z,kind) )
 
     def P3LA(kind,z):
@@ -678,7 +692,7 @@ def FSRTLAmag_Tb(z, vect, k, kind, theta, Bin, xe_full, xe_full_He, abarinterp, 
         return 1 - Acon(z)/(k*(1+z)) * np.arctan((k*(1+z))/Acon(z))
 
     def pesc(kind,z):
-        return pesc_numerator(z, cbarinterp(z,kind))/ (
+        return pesc_numerator(z, cbarinterp(z,kind), kind)/ (
             1 + (1 -  pab(z)) * cbarinterp(z,kind) )
 
     def P3LA(kind,z):

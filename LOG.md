@@ -68,3 +68,7 @@ all frozen 7.94e-3, local 7.26e-3. Cause: P_esc = (1 - pab C)/(1 + psc C) with p
 3.7% (1100) above Sobolev.
 v structure fn (sep.-averaged): z 1300: 0.70/1.33/2.70 km/s at 1/2/5 kpc; z 1100: 1.25/2.46/5.48 km/s.
 Batched GPU 7 fields (job 16040): 483 units, one 512-unit chunk, 2100 s, 0.230 units/s (single field 0.078), gfx 93%.
+
+## 2026-12-03 Spline-in-z check (solver-session heads-up)
+- Table bars are splined in z (Δz = 1 nodes). True fullk at half-integer z (1500.5, 1300.5, 1100.5, 900.5; kinds 68/43/36/20) vs the spline: C̄ ≤ 1.4e-9 rel, Ā ≤ 1.5e-9 rel; the cancelling numerator 1 − p_ab C̄ (p_ab exact, C̄ splined) ≤ 4.0e-5 rel (worst z 1100.5). For scale: the mult P_esc run (k→0 numerator changed by ~3.5–6.6 %) moved min Δxₑ by 0.74 %, so a 4e-5 numerator error maps to ≲1e-6 rel in Δxₑ. Negligible; no Δz = 0.5 rerun needed.
+- PMHD_PESC_FIX=mult at 2506 pG, ε = −0.1: min Δxₑ −3.994965e-3 (z 1302) vs base −3.965520e-3 (1305); Δz* 0.760803 vs 0.736874. Over-corrects k ≳ 2 Mpc⁻¹ (tables width-converged there; see cbar_width.py) → upper bound only.
