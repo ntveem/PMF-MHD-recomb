@@ -48,3 +48,12 @@ Base: d8f7f36 (Jonathan's PMF-MHD-recomb, Oct 2026). Briefs: ../briefs/common.md
 - GPU first-order port: Magnus-4 solutions 3-5 orders closer to tight Radau (rtol 1e-11) than production CPU at kind 30
   (TCR b: 1e-10 vs 3e-4; Saha alf 9e-8 vs 1e-4), so GPU-vs-CPU per-mode differences are CPU solver error.
   Stiff modes: undamped Alfven oscillation ~5e4 rad per unit ln z at kind 0 -> ~1e5 steps for any method.
+
+### 2026-12-03 00:40 UTC: R07 and Doppler results (2506 pG, eps -0.10; data/r07; r07/analyze.py, gpu_val/dzstar.py)
+baseline = final_results to 3.0e-7 of |min|. min dxe (z) / Delta z*:
+  RT base -3.9655e-3 (1305) / 0.736874;  frozen (FREEZE_AB first order) -1.7120e-3 (1328) / 0.404265;
+  frozen_src (first order + source) -8.934e-4 (1472) / 0.328136;  base_src (source only) -2.6066e-3 (1284) / 0.655831;
+  local 3LA (kinds 0-43, from karr[44]) -3.3883e-3 (1268);  local Saha -3.4806e-3 (1417).
+  k >= karr[44] (7.7/Mpc) changes every RT curve by <= 4e-10.  Frozen != local 3LA (factor ~2).
+Doppler: DOPPLER_TERMS=0 -3.9638e-3 (1306) / 0.735173; DOP_SIGN_OLD=1 -3.9621e-3 (1306) / 0.733472.
+v_rms = sqrt[(|eps|/4)(Lambda/2pi)^eps (vx+vy+vz)rms] = 6.49 km/s (z 1300), 17.65 km/s (z 1100); c Delta_H 7.65, 7.04.
